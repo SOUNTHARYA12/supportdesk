@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Campus Support Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --primary-purple: #7c3aed; --bg-light: #f8faff; --text-gray: #64748b; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-light); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .register-container { background: white; padding: 40px; border-radius: 24px; width: 100%; max-width: 450px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); text-align: center; }
+        .logo-box { background: var(--primary-purple); width: 60px; height: 60px; border-radius: 15px; display: flex; justify-content: center; align-items: center; color: white; font-size: 30px; margin: 0 auto 20px; }
+        h2 { margin: 0; font-size: 28px; font-weight: 700; color: #0f172a; }
+        .input-group { text-align: left; margin-bottom: 18px; position: relative; }
+        .input-group label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+        .input-group i { position: absolute; left: 15px; top: 42px; color: #94a3b8; }
+        .input-group input { width: 100%; padding: 12px 12px 12px 40px; border-radius: 12px; border: 1px solid #e2e8f0; background: #f8fafc; font-size: 14px; outline: none; box-sizing: border-box; }
+        .btn-register { background: var(--primary-purple); color: white; width: 100%; padding: 14px; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="logo-box"><i class="fa-solid fa-graduation-cap"></i></div>
+        <h2>Create Your Account</h2>
+        <form id="registerForm">
+            <div class="input-group">
+                <label>Full Name</label><i class="fa-regular fa-user"></i>
+                <input type="text" id="fullName" placeholder="John Doe" required>
+            </div>
+            <div class="input-group">
+                <label>College Email</label><i class="fa-regular fa-envelope"></i>
+                <input type="email" id="email" placeholder="student@college.edu" required>
+            </div>
+            <div class="input-group">
+                <label>Student ID</label><i class="fa-regular fa-id-card"></i>
+                <input type="text" id="studentId" placeholder="STU123" required>
+            </div>
+            <div class="input-group">
+                <label>Password</label><i class="fa-solid fa-lock"></i>
+                <input type="password" id="password" placeholder="Min 6 characters" required minlength="6">
+            </div>
+            <button type="submit" class="btn-register">Create Account</button>
+        </form>
+        <p style="margin-top:20px; font-size:14px; color:var(--text-gray);">Already have an account? <a href="index.html" style="color:var(--primary-purple); text-decoration:none; font-weight:600;">Sign in here</a></p>
+    </div>
+
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const userData = {
+                name: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                studentId: document.getElementById('studentId').value,
+                password: document.getElementById('password').value
+            };
+
+            try {
+                const response = await fetch('http://localhost:3000/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(userData)
+                });
+
+                if (response.ok) {
+                    alert("Account created successfully!");
+                    window.location.href = 'index.html';
+                } else {
+                    const data = await response.json();
+                    alert(data.message);
+                }
+            } catch (error) {
+                alert("Could not connect to server.");
+            }
+        });
+    </script>
+</body>
+</html>

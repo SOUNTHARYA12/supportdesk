@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campus Support Hub</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+body{ background:#f3f4f6; height:100vh; display:flex; justify-content:center; align-items:center; }
+.container{ width:420px; background:#ffffff; padding:60px 35px 40px; border-radius:25px; box-shadow:0 20px 40px rgba(0,0,0,0.08); position:relative; text-align:center; }
+.logo{ position:absolute; top:-40px; left:50%; transform:translateX(-50%); width:80px; height:80px; background:linear-gradient(135deg,#7c3aed,#a855f7); border-radius:20px; display:flex; align-items:center; justify-content:center; color:white; font-size:35px; box-shadow:0 15px 30px rgba(124,58,237,0.4); }
+h1{ font-size:28px; margin-bottom:8px; }
+.subtitle{ color:#6b7280; font-size:14px; margin-bottom:25px; }
+.toggle{ display:flex; background:#eef0f4; border-radius:30px; padding:5px; margin-bottom:25px; }
+.toggle button{ flex:1; border:none; background:none; padding:10px; border-radius:30px; cursor:pointer; font-weight:500; color:#6b7280; }
+.toggle .active{ background:white; color:black; box-shadow:0 5px 10px rgba(0,0,0,0.05); }
+.input-group{ text-align:left; margin-bottom:18px; }
+.input-group label{ font-size:14px; font-weight:500; color:#374151; }
+.input-group input{ width:100%; padding:14px; margin-top:6px; border-radius:30px; border:1px solid #e5e7eb; outline:none; font-size:14px; }
+.login-btn{ width:100%; padding:15px; border:none; border-radius:30px; background:linear-gradient(135deg,#7c3aed,#a855f7); color:white; font-weight:600; cursor:pointer; }
+.register{ margin-top:18px; font-size:14px; }
+.register a{ color:#7c3aed; text-decoration:none; font-weight:500; }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="logo">🎓</div>
+<h1>Campus Support Hub</h1>
+<p class="subtitle">Sign in to access support services</p>
+
+<div class="toggle">
+<button id="studentBtn" class="active">Student</button>
+<button id="adminBtn">Admin</button>
+</div>
+
+<div class="input-group">
+<label>Email Address</label>
+<input type="email" id="email" placeholder="student@college.edu">
+</div>
+
+<div class="input-group">
+<label>Password</label>
+<input type="password" id="password" placeholder="Enter your password">
+</div>
+
+<button class="login-btn" id="loginBtn">Sign In as Student</button>
+
+<div class="register">
+Don't have an account? <a href="register.html">Register here</a>
+</div>
+
+</div>
+
+<script>
+let role = "student";
+
+const studentBtn = document.getElementById("studentBtn");
+const adminBtn = document.getElementById("adminBtn");
+const loginBtn = document.getElementById("loginBtn");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+
+function resetForm() {
+    emailInput.value = "";
+    passwordInput.value = "";
+}
+
+// Clear form on load
+window.onload = () => {
+    resetForm();
+};
+
+// Role switching
+studentBtn.onclick = function() {
+    role = "student";                                                 
+    studentBtn.classList.add("active");
+    adminBtn.classList.remove("active");
+    loginBtn.innerText = "Sign In as Student";
+    emailInput.placeholder = "student@college.edu";
+    resetForm();
+};
+
+adminBtn.onclick = function() {
+    role = "admin";
+    adminBtn.classList.add("active");
+    studentBtn.classList.remove("active");
+    loginBtn.innerText = "Sign In as Admin";
+    emailInput.placeholder = "admin@college.edu";
+    resetForm();
+};
+
+// LOGIN FUNCTION
+loginBtn.onclick = async function() {
+
+    const email = emailInput.value.trim();
+    const password = passwordInput.value.trim();
+
+    if (!email || !password) {
+        alert("Please enter both email and password.");
+        return;
+    }
+
+    try {
+        const response = await fetch('http://localhost:3000/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password, role })
+        });
+
+        const data = await response.json();
+
+        console.log("Server Response:", data);
+
+        if (response.ok) {
+            alert(data.message || "Login successful!");
+            resetForm();
+
+            window.location.href =
+                role === "student"
+                ? "student-dashboard.html"
+                : "admin.html";
+        } else {
+            alert(data.message || "Invalid credentials.");
+        }
+
+    } catch (error) {
+        console.error("Connection Error:", error);
+        alert("Could not connect to server. Make sure Node.js is running.");
+    }
+};
+</script>
+
+</body>
+</html>
